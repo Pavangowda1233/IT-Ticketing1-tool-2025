@@ -1,0 +1,1748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stackly Ticketing Tool</title>
+
+<style>
+/* RESET */
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:"Poppins",sans-serif;
+}
+
+body{
+  background:#f4f9ff;
+}
+
+/* ================= LOADER ================= */
+#loader {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: #5d2bff;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  z-index: 9999;
+  animation: fadeOut 1.2s ease 1s forwards;
+}
+
+.loader-content {
+  text-align: center;
+  position: relative;
+}
+
+.pulse-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 120px;
+  height: 120px;
+  transform: translate(-50%, -50%);
+  border: 3px solid rgba(255, 255, 255, 0.6);
+  border-radius: 50%;
+  animation: pulse 1.5s infinite ease-in-out;
+  z-index: 1;
+}
+
+#loader p {
+  color: white;
+  margin-top: 15px;
+  font-size: 1.2rem;
+  letter-spacing: 1px;
+  animation: fadeText 3s infinite alternate;
+}
+
+/* ANIMATIONS */
+@keyframes pulse {
+  0% { transform: translate(-50%, -50%) scale(0.9); opacity: 0.7; }
+  70% { transform: translate(-50%, -50%) scale(1.3); opacity: 0.2; }
+  100% { transform: translate(-50%, -50%) scale(0.9); opacity: 0.7; }
+}
+
+@keyframes fadeText {
+  from { opacity: 0.5; }
+  to   { opacity: 1; }
+}
+
+@keyframes fadeOut {
+  to { opacity: 0; visibility: hidden; }
+}
+
+
+/* ================= NAVBAR ANIMATED ================= */
+.navbar{
+  width:100%;
+  background: linear-gradient(90deg, #4b2cff, #885cff, #c56ffd);
+  color:#fff;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:12px 20px;
+  position:fixed;
+  top:0;
+  left:0;
+  z-index:9999;
+  box-shadow:0 4px 25px rgba(0,0,0,0.25);
+
+  transform: translateY(-40px);
+  opacity:0;
+  animation: navbarDrop 0.8s ease forwards;
+}
+
+@keyframes navbarDrop {
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* LOGO animation */
+.logo-area img{
+  height:50px;
+  width:auto;
+  opacity:0;
+  animation: logoFade 1s ease 0.4s forwards;
+}
+
+@keyframes logoFade {
+  from { transform: scale(0.6); opacity:0; }
+  to   { transform: scale(1); opacity:1; }
+}
+
+/* DESKTOP MENU */
+.nav-menu{
+  display:flex;
+  gap:25px;
+  list-style:none;
+}
+
+.nav-menu li a{
+  color:white;
+  text-decoration:none;
+  font-size:16px;
+  padding:8px 12px;
+  border-radius:8px;
+  transition:.3s;
+}
+
+/* GLOW HOVER */
+.nav-menu li a:hover{
+  background:#ffffff26;
+  box-shadow:0 0 10px #ffffff77;
+  transform: translateY(-3px);
+}
+
+/* DROPDOWN */
+.dropdown{
+  position:relative;
+}
+
+.dropdown-menu{
+  position:absolute;
+  top:42px;
+  left:0;
+  background:#0b2447;
+  width:160px;
+  border-radius:8px;
+  list-style:none;
+  padding:10px 0;
+  border:1px solid rgba(255,255,255,0.2);
+  display:none;
+  animation: dropFade .35s ease;
+}
+
+@keyframes dropFade {
+  from { opacity:0; transform:translateY(8px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+
+.dropdown.open .dropdown-menu{
+  display:block;
+}
+
+/* HAMBURGER */
+.hamburger{
+  display:none;
+  flex-direction:column;
+  gap:5px;
+  cursor:pointer;
+  opacity:0;
+  animation: fadeIn 1s ease 0.5s forwards;
+}
+
+@keyframes fadeIn {
+  to { opacity:1; }
+}
+
+.hamburger span{
+  width:28px;
+  height:3px;
+  background:white;
+  border-radius:4px;
+  transition:.3s;
+}
+
+/* MOBILE MENU */
+@media(max-width:768px){
+
+  .hamburger{
+    display:flex;
+  }
+
+  .nav-menu{
+    position:fixed;
+    top:70px;
+    right:-100%;
+    width:260px;
+    background:#0b2447;
+    height:calc(100vh - 70px);
+    flex-direction:column;
+    padding-top:15px;
+    padding-bottom:30px;
+    box-shadow:-4px 0 18px rgba(0,0,0,0.3);
+    transition:0.4s ease;
+  }
+
+  .nav-menu.active{
+    right:0;
+  }
+
+  .nav-menu li{
+    width:100%;
+    border-bottom:1px solid rgba(255,255,255,0.1);
+
+    /* Animate each link (stagger effect) */
+    opacity:0;
+    animation: slideIn 0.6s ease forwards;
+  }
+
+  @keyframes slideIn {
+    0% { transform:translateX(50px); opacity:0; }
+    100% { transform:translateX(0); opacity:1; }
+  }
+
+  .nav-menu li a{
+    display:block;
+    width:100%;
+    padding:15px 8px;
+    font-size:18px;
+  }
+
+  .dropdown-menu{
+    position:relative;
+    width:100%;
+    border-radius:0;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<!-- ===== LOADER ===== -->
+<div id="loader">
+  <div class="loader-content">
+    <div class="pulse-ring"></div>
+    <p>Loading Ticketing Tool...</p>
+  </div>
+</div>
+
+<!-- ================= NAVBAR ================= -->
+<nav class="navbar">
+
+  <div class="logo-area">
+    <img src="Screenshot (7) (1) (1).webp" alt="Logo">
+  </div>
+
+ <ul class="nav-menu" id="navMenu">
+
+  <li class="dropdown">
+    <a href="#" class="dropdown-btn">Home ▾</a>
+    <ul class="dropdown-menu">
+      <li><a href="index.html">Home 1</a></li>
+      <li><a href="Home2.html">Home 2</a></li>
+    </ul>
+  </li>
+
+  <li><a href="dashboard.html">Dashboard</a></li>
+  <li><a href="compony.html">Company</a></li>
+   <li class="dropdown">
+    <a href="#" class="dropdown-btn">Product Now ▾</a>
+    <ul class="dropdown-menu">
+      <li><a href="featuredprodutcs.html">Featured</a></li>
+      <li><a href="stacklyai.html">Stackly AI</a></li>
+    </ul>
+  </li>
+
+  <li><a href="industries.html">Industries</a></li>
+  <li><a href="learning.html">Learning</a></li>
+  <li><a href="support.html">Support</a></li>
+  <li><a href="contact.html">Contact</a></li>
+<li><a href="signup.html">Signin</a></li>
+</ul>
+
+  <div class="hamburger" id="hamburger">
+    <span></span><span></span><span></span>
+  </div>
+
+</nav>
+
+<!-- ================= JS ================= -->
+<script>
+/* MOBILE MENU TOGGLE */
+const hamburger = document.getElementById("hamburger");
+const navMenu = document.getElementById("navMenu");
+
+hamburger.addEventListener("click", () => {
+  navMenu.classList.toggle("active");
+});
+
+/* DROPDOWNS OPEN */
+document.querySelectorAll(".dropdown-btn").forEach(btn => {
+  btn.addEventListener("click", function(e){
+    e.preventDefault();
+    this.parentElement.classList.toggle("open");
+  });
+});
+</script>
+
+</body>
+</html>
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stackly – Ultra Animated Platform</title>
+
+<style>
+/* ================= RESET ================= */
+*{margin:0;padding:0;box-sizing:border-box;font-family:Poppins,sans-serif}
+html{scroll-behavior:smooth}
+body{
+  background:#070b1a;
+  color:#fff;
+  overflow-x:hidden;
+}
+
+/* ================= BACKGROUND GRID ================= */
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  background:
+    linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px);
+  background-size:60px 60px;
+  animation:gridMove 40s linear infinite;
+  z-index:-3;
+}
+@keyframes gridMove{
+  from{background-position:0 0}
+  to{background-position:600px 600px}
+}
+
+/* ================= GLOW ORBS ================= */
+.orb{
+  position:fixed;
+  border-radius:50%;
+  filter:blur(140px);
+  opacity:.3;
+  z-index:-2;
+  animation:orbFloat 14s ease-in-out infinite alternate;
+}
+.orb.one{
+  width:450px;height:450px;
+  background:#22d3ee;
+  top:-150px;left:-150px;
+}
+.orb.two{
+  width:400px;height:400px;
+  background:#4ade80;
+  bottom:-150px;right:-150px;
+}
+.orb.three{
+  width:300px;height:300px;
+  background:#a855f7;
+  top:50%;left:60%;
+}
+@keyframes orbFloat{
+  from{transform:translateY(0)}
+  to{transform:translateY(120px)}
+}
+
+/* ================= SCROLL REVEAL ================= */
+.reveal{
+  opacity:0;
+  transform:translateY(70px) scale(.94);
+  transition:1s cubic-bezier(.19,1,.22,1);
+}
+.reveal.active{
+  opacity:1;
+  transform:translateY(0) scale(1);
+}
+
+/* ================= HERO ================= */
+.hero{
+  min-height:100vh;
+  padding:120px 20px 90px;
+  text-align:center;
+}
+.hero h1{
+  font-size:44px;
+  max-width:900px;
+  margin:auto;
+  background:linear-gradient(90deg,#22d3ee,#4ade80,#a855f7);
+  -webkit-background-clip:text;
+  color:transparent;
+}
+.hero p{
+  max-width:760px;
+  margin:22px auto;
+  color:#cbd5e1;
+  font-size:17px;
+  line-height:1.8;
+}
+.btn{
+  margin-top:30px;
+  padding:14px 38px;
+  border-radius:16px;
+  border:none;
+  font-size:16px;
+  font-weight:700;
+  cursor:pointer;
+  background:linear-gradient(90deg,#22d3ee,#4ade80);
+  box-shadow:0 0 40px rgba(34,211,238,.6);
+}
+
+/* HERO IMAGES */
+.hero-images{
+  margin-top:60px;
+  display:flex;
+  gap:28px;
+  justify-content:center;
+  flex-wrap:wrap;
+}
+.hero-images img{
+  width:260px;height:180px;
+  border-radius:20px;
+  object-fit:cover;
+  box-shadow:0 25px 70px rgba(0,0,0,.7);
+  animation:imgFloat 6s ease-in-out infinite;
+}
+.hero-images img:nth-child(2){animation-delay:1.5s}
+.hero-images img:nth-child(3){animation-delay:3s}
+
+@keyframes imgFloat{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-20px)}
+}
+
+/* ================= SECTIONS ================= */
+.section, .features, .workflow{
+  padding:120px 20px;
+  max-width:1100px;
+  margin:auto;
+  text-align:center;
+}
+
+/* TITLES */
+.section h2,
+.features h2,
+.workflow h2{
+  font-size:34px;
+  margin-bottom:40px;
+  background:linear-gradient(90deg,#34d399,#06b6d4,#a855f7);
+  -webkit-background-clip:text;
+  color:transparent;
+}
+
+/* ================= GRIDS ================= */
+.feature-grid,
+.grid-2{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+  gap:32px;
+}
+
+/* ================= CARDS ================= */
+.card, .box{
+  background:rgba(17,24,39,.85);
+  backdrop-filter:blur(10px);
+  padding:30px;
+  border-radius:24px;
+  border:1px solid rgba(255,255,255,.08);
+  box-shadow:0 20px 60px rgba(0,0,0,.7);
+  transition:.5s;
+  position:relative;
+  overflow:hidden;
+}
+.card::before,
+.box::before{
+  content:"";
+  position:absolute;
+  inset:-100%;
+  background:linear-gradient(120deg,transparent,#22d3ee,transparent);
+  transform:translateX(-100%);
+}
+.card:hover::before,
+.box:hover::before{
+  animation:glowMove 1.5s linear;
+}
+@keyframes glowMove{
+  to{transform:translateX(100%)}
+}
+.card:hover,.box:hover{
+  transform:translateY(-15px) scale(1.03);
+}
+
+.card img{
+  width:70px;
+  margin-bottom:14px;
+}
+
+/* ================= WORKFLOW ================= */
+.workflow-track{
+  max-width:850px;
+  margin:auto;
+  position:relative;
+  padding-left:50px;
+}
+.workflow-line{
+  position:absolute;
+  left:18px;
+  top:0;
+  width:4px;
+  height:0;
+  background:linear-gradient(180deg,#22d3ee,#4ade80);
+  transition:2.5s ease;
+}
+.workflow-track.active .workflow-line{height:100%}
+
+.workflow-step{
+  display:flex;
+  gap:28px;
+  margin-bottom:60px;
+}
+.step-dot{
+  width:18px;height:18px;
+  background:#22d3ee;
+  border-radius:50%;
+  box-shadow:0 0 25px rgba(34,211,238,.9);
+  animation:pulse 2s infinite;
+}
+@keyframes pulse{
+  0%{box-shadow:0 0 0 0 rgba(34,211,238,.6)}
+  70%{box-shadow:0 0 0 25px rgba(34,211,238,0)}
+  100%{box-shadow:0 0 0 0 rgba(34,211,238,0)}
+}
+.step-card{
+  background:#111827;
+  padding:24px;
+  border-radius:20px;
+  border:1px solid rgba(255,255,255,.08);
+}
+
+/* ================= MOBILE ================= */
+@media(max-width:768px){
+  .hero h1{font-size:30px}
+  .hero-images img{width:100%;height:190px}
+  .workflow-track{padding-left:35px}
+}
+</style>
+</head>
+
+<body>
+
+<div class="orb one"></div>
+<div class="orb two"></div>
+<div class="orb three"></div>
+
+<!-- HERO -->
+<section class="hero reveal">
+  <h1>Resolve Issues Faster With Stackly Ticketing Tool</h1>
+  <p>AI-powered IT service management with automation, analytics, and real-time insights.</p>
+  <a href="404.html"><button class="btn">Get Started</button></a>
+
+  <div class="hero-images">
+    <img src="stackly1.webp">
+    <img src="stakly2.webp">
+    <img src="stackly3.webp">
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features">
+  <h2 class="reveal">Why Choose Stackly?</h2>
+  <div class="feature-grid">
+    <div class="card reveal"><img src="fastticket.webp"><h3>Fast Ticketing</h3><p>Create & assign instantly.</p></div>
+    <div class="card reveal"><img src="dashboard.webp"><h3>Automation</h3><p>SLA alerts & workflows.</p></div>
+    <div class="card reveal"><img src="stackly1.webp"><h3>Dashboard</h3><p>Live KPIs.</p></div>
+    <div class="card reveal"><img src="stackly3.webp"><h3>Reports</h3><p>Advanced analytics.</p></div>
+  </div>
+</section>
+
+<!-- OVERVIEW -->
+<section class="section">
+  <h2 class="reveal">Advanced Ticketing Overview</h2>
+  <div class="grid-2">
+    <div class="box reveal">Smart Auto Routing</div>
+    <div class="box reveal">Real-Time Alerts</div>
+    <div class="box reveal">AI Priority Engine</div>
+    <div class="box reveal">Team Collaboration</div>
+  </div>
+</section>
+
+<!-- WORKFLOW -->
+<section class="workflow">
+  <h2 class="reveal">Ticket Workflow</h2>
+  <div class="workflow-track">
+    <div class="workflow-line"></div>
+    <div class="workflow-step reveal"><div class="step-dot"></div><div class="step-card">Create Ticket</div></div>
+    <div class="workflow-step reveal"><div class="step-dot"></div><div class="step-card">Auto Routing</div></div>
+    <div class="workflow-step reveal"><div class="step-dot"></div><div class="step-card">Investigation</div></div>
+    <div class="workflow-step reveal"><div class="step-dot"></div><div class="step-card">Resolution</div></div>
+    <div class="workflow-step reveal"><div class="step-dot"></div><div class="step-card">Closure & Reports</div></div>
+  </div>
+</section>
+
+<script>
+/* Scroll Reveal */
+const els=document.querySelectorAll('.reveal');
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting)e.target.classList.add('active');
+  });
+},{threshold:0.2});
+els.forEach(el=>obs.observe(el));
+
+/* Workflow line */
+const track=document.querySelector('.workflow-track');
+new IntersectionObserver(e=>{
+  if(e[0].isIntersecting)track.classList.add('active');
+},{threshold:.3}).observe(track);
+</script>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stackly IT Ticketing – FAQ & Testimonials</title>
+
+<style>
+/* ================= GLOBAL ================= */
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:"Poppins",sans-serif;
+}
+
+body{
+  background:#020617;
+  color:#fff;
+  overflow-x:hidden;
+}
+
+/* BACKGROUND */
+.bg{
+  position:fixed;
+  inset:0;
+  z-index:-1;
+  background:
+   radial-gradient(circle at 20% 20%, rgba(56,189,248,.25), transparent 40%),
+   radial-gradient(circle at 80% 30%, rgba(168,85,247,.25), transparent 40%),
+   radial-gradient(circle at 50% 80%, rgba(34,197,94,.25), transparent 45%);
+  animation:hue 20s linear infinite;
+}
+@keyframes hue{to{filter:hue-rotate(360deg)}}
+
+/* REVEAL */
+.reveal{
+  opacity:0;
+  transform:translateY(50px);
+  transition:1s ease;
+}
+.reveal.active{
+  opacity:1;
+  transform:none;
+}
+
+/* ================= FAQ ================= */
+.faq-section{
+  max-width:1100px;
+  margin:160px auto;
+  padding:0 20px;
+}
+
+.faq-section h2{
+  text-align:center;
+  font-size:40px;
+  margin-bottom:70px;
+  background:linear-gradient(90deg,#38bdf8,#a855f7);
+  -webkit-background-clip:text;
+  color:transparent;
+}
+
+.faq-item{
+  background:#0f172a;
+  border:1px solid rgba(255,255,255,.1);
+  border-radius:24px;
+  padding:26px 30px;
+  margin-bottom:22px;
+  cursor:pointer;
+  transition:.6s cubic-bezier(.4,0,.2,1);
+  overflow:hidden;
+}
+
+.faq-item:hover{
+  transform:translateY(-6px);
+  box-shadow:0 25px 70px rgba(0,0,0,.6);
+}
+
+.faq-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  font-size:18px;
+  font-weight:600;
+}
+
+.faq-icon{
+  width:36px;
+  height:36px;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  background:linear-gradient(135deg,#38bdf8,#2563eb);
+  transition:.5s;
+}
+
+.faq-item.active .faq-icon{
+  transform:rotate(45deg) scale(1.1);
+}
+
+.faq-content{
+  max-height:0;
+  overflow:hidden;
+  transition:max-height .8s cubic-bezier(.4,0,.2,1);
+  opacity:.85;
+}
+
+.faq-item.active .faq-content{
+  max-height:220px;
+  margin-top:16px;
+}
+
+/* ================= TESTIMONIALS ================= */
+.testimonial-section{
+  max-width:1300px;
+  margin:180px auto;
+  padding:0 20px;
+  text-align:center;
+}
+
+.testimonial-section h2{
+  font-size:40px;
+  margin-bottom:70px;
+  background:linear-gradient(90deg,#38bdf8,#a855f7);
+  -webkit-background-clip:text;
+  color:transparent;
+}
+
+/* SLIDER */
+.slider{
+  overflow:hidden;
+}
+
+.track{
+  display:flex;
+  gap:40px;
+  animation:slide 32s linear infinite;
+}
+.track:hover{
+  animation-play-state:paused;
+}
+
+@keyframes slide{
+  to{transform:translateX(-50%)}
+}
+
+.testimonial{
+  min-width:360px;
+  background:#0f172a;
+  border:1px solid rgba(255,255,255,.1);
+  border-radius:26px;
+  padding:34px;
+  text-align:left;
+  transition:.6s cubic-bezier(.4,0,.2,1);
+}
+
+.testimonial:hover{
+  transform:translateY(-14px) scale(1.05);
+  box-shadow:0 35px 90px rgba(0,0,0,.7);
+}
+
+/* PROFILE */
+.profile{
+  display:flex;
+  align-items:center;
+  gap:18px;
+  margin-bottom:18px;
+}
+
+.profile img{
+  width:60px;
+  height:60px;
+  border-radius:50%;
+  object-fit:cover;
+  border:3px solid #38bdf8;
+}
+
+.profile h4{
+  font-size:16px;
+}
+
+.profile span{
+  font-size:13px;
+  opacity:.6;
+}
+
+.quote{
+  font-size:15px;
+  line-height:1.8;
+  opacity:.9;
+}
+
+/* ================= MOBILE ================= */
+@media(max-width:768px){
+  .track{
+    animation:none;
+    flex-direction:column;
+  }
+  .testimonial{
+    min-width:100%;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="bg"></div>
+
+<!-- ================= FAQ ================= -->
+<section class="faq-section reveal">
+  <h2>Frequently Asked Questions</h2>
+
+  <div class="faq-item">
+    <div class="faq-head">
+      Is Stackly suitable for enterprise IT teams?
+      <div class="faq-icon">+</div>
+    </div>
+    <div class="faq-content">
+      Stackly is built for enterprise-scale operations with automated workflows,
+      SLA enforcement, escalation policies, and real-time reporting comparable
+      to ServiceNow.
+    </div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-head">
+      How does Stackly improve SLA compliance?
+      <div class="faq-icon">+</div>
+    </div>
+    <div class="faq-content">
+      Visual SLA timers, intelligent routing, breach alerts,
+      and automated escalations ensure consistent SLA adherence.
+    </div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-head">
+      Can Stackly replace legacy ITSM tools?
+      <div class="faq-icon">+</div>
+    </div>
+    <div class="faq-content">
+      Yes. Stackly delivers core ITSM capabilities with faster deployment,
+      lower complexity, and a modern user experience.
+    </div>
+  </div>
+</section>
+
+<!-- ================= TESTIMONIALS ================= -->
+<section class="testimonial-section reveal">
+  <h2>What IT Leaders Say</h2>
+
+  <div class="slider">
+    <div class="track">
+
+      <div class="testimonial">
+        <div class="profile">
+          <img src="hrwomen.webp">
+          <div>
+            <h4>Rajesh Kumar</h4>
+            <span>IT Operations Head</span>
+          </div>
+        </div>
+        <div class="quote">
+          “Stackly reduced our incident resolution time by nearly 50%.
+          Automation feels very close to ServiceNow but much easier to use.”
+        </div>
+      </div>
+
+      <div class="testimonial">
+        <div class="profile">
+          <img src="hr6.webp">
+          <div>
+            <h4>Anita Sharma</h4>
+            <span>Enterprise IT Manager</span>
+          </div>
+        </div>
+        <div class="quote">
+          “Our SLA compliance improved dramatically.
+          The workflows are powerful and intuitive.”
+        </div>
+      </div>
+
+      <div class="testimonial">
+        <div class="profile">
+          <img src="hr4webp.avif">
+          <div>
+            <h4>Michael Brown</h4>
+            <span>Global IT Director</span>
+          </div>
+        </div>
+        <div class="quote">
+          “Stackly gives enterprise ITSM capability
+          without the overhead of traditional platforms.”
+        </div>
+      </div>
+
+      <!-- duplicate for smooth loop -->
+      <div class="testimonial">
+        <div class="profile">
+          <img src="Hr.webp">
+          <div>
+            <h4>Rajesh Kumar</h4>
+            <span>IT Operations Head</span>
+          </div>
+        </div>
+        <div class="quote">
+          “Stackly reduced our incident resolution time by nearly 50%.
+          Automation feels very close to ServiceNow but much easier to use.”
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+
+<style>
+/* ================= RESET ================= */
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:"Poppins",sans-serif;
+}
+html{scroll-behavior:smooth}
+body{
+  background:#070b1a;
+  color:#fff;
+  overflow-x:hidden;
+}
+
+/* ================= BACKGROUND ================= */
+.bg{
+  position:fixed;
+  inset:0;
+  z-index:-2;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(56,189,248,.25), transparent 40%),
+    radial-gradient(circle at 80% 30%, rgba(168,85,247,.25), transparent 40%),
+    radial-gradient(circle at 50% 80%, rgba(34,197,94,.25), transparent 45%);
+  animation:hue 20s linear infinite;
+}
+@keyframes hue{to{filter:hue-rotate(360deg)}}
+
+/* ================= SCROLL REVEAL ================= */
+.reveal{
+  opacity:0;
+  transform:translateY(60px) scale(.96);
+  transition:1s cubic-bezier(.19,1,.22,1);
+}
+.reveal.active{
+  opacity:1;
+  transform:none;
+}
+
+/* ================= HERO ================= */
+.hero{
+  min-height:100vh;
+  padding:120px 20px 90px;
+  text-align:center;
+}
+.hero h1{
+  font-size:46px;
+  max-width:950px;
+  margin:auto;
+  background:linear-gradient(90deg,#22d3ee,#4ade80,#a855f7);
+  -webkit-background-clip:text;
+  color:transparent;
+}
+.hero p{
+  max-width:780px;
+  margin:22px auto;
+  color:#cbd5e1;
+  font-size:17px;
+  line-height:1.8;
+}
+.btn{
+  margin-top:30px;
+  padding:14px 38px;
+  border-radius:16px;
+  border:none;
+  font-size:16px;
+  font-weight:700;
+  cursor:pointer;
+  background:linear-gradient(90deg,#22d3ee,#4ade80);
+  box-shadow:0 0 40px rgba(34,211,238,.6);
+}
+
+/* HERO IMAGES */
+.hero-images{
+  margin-top:60px;
+  display:flex;
+  gap:28px;
+  justify-content:center;
+  flex-wrap:wrap;
+}
+.hero-images img{
+  width:260px;
+  height:180px;
+  border-radius:20px;
+  object-fit:cover;
+  box-shadow:0 25px 70px rgba(0,0,0,.7);
+  animation:imgFloat 6s ease-in-out infinite;
+}
+.hero-images img:nth-child(2){animation-delay:1.5s}
+.hero-images img:nth-child(3){animation-delay:3s}
+@keyframes imgFloat{50%{transform:translateY(-20px)}}
+
+/* ================= SECTIONS ================= */
+.section{
+  padding:50px 20px;   /* reduced from 120px / 30px */
+  max-width:1150px;
+  margin:auto;
+  text-align:center;
+}
+
+.section h2{
+  font-size:32px;      /* slightly smaller = cleaner */
+  margin-bottom:28px; /* reduced gap */
+  background:linear-gradient(90deg,#34d399,#06b6d4,#a855f7);
+  -webkit-background-clip:text;
+  color:transparent;
+}
+
+
+/* ================= GRID & CARDS ================= */
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+  gap:32px;
+}
+.card{
+  background:#0f172a;
+  border-radius:24px;
+  padding:30px;
+  border:1px solid rgba(255,255,255,.08);
+  box-shadow:0 20px 60px rgba(0,0,0,.7);
+  transition:.5s;
+}
+.card:hover{
+  transform:translateY(-15px) scale(1.03);
+}
+
+/* ================= WORKFLOW ================= */
+.workflow{
+  max-width:850px;
+  margin:auto;
+}
+.step{
+  display:flex;
+  gap:20px;
+  align-items:center;
+  margin-bottom:40px;
+}
+.dot{
+  width:18px;height:18px;
+  border-radius:50%;
+  background:#22d3ee;
+  box-shadow:0 0 25px rgba(34,211,238,.9);
+  animation:pulse 2s infinite;
+}
+@keyframes pulse{
+  0%{box-shadow:0 0 0 0 rgba(34,211,238,.6)}
+  70%{box-shadow:0 0 0 25px rgba(34,211,238,0)}
+}
+
+/* ================= PARTNERS ================= */
+.marquee{
+  overflow:hidden;
+}
+.marquee-track{
+  display:flex;
+  gap:80px;
+  animation:marquee 25s linear infinite;
+}
+.marquee img{
+  height:42px;
+  opacity:.7;
+}
+@keyframes marquee{to{transform:translateX(-50%)}}
+
+/* ================= FAQ ================= */
+.faq-item{
+  background:#0f172a;
+  border-radius:22px;
+  padding:26px;
+  border:1px solid rgba(255,255,255,.08);
+  margin-bottom:22px;
+  cursor:pointer;
+  text-align:left;
+}
+.faq-head{
+  display:flex;
+  justify-content:space-between;
+  font-size:18px;
+  font-weight:600;
+}
+.faq-icon{
+  width:36px;height:36px;
+  border-radius:50%;
+  background:linear-gradient(135deg,#22d3ee,#2563eb);
+  display:grid;
+  place-items:center;
+  transition:.4s;
+}
+.faq-item.active .faq-icon{transform:rotate(45deg)}
+.faq-content{
+  max-height:0;
+  overflow:hidden;
+  transition:.7s ease;
+  opacity:.85;
+}
+.faq-item.active .faq-content{
+  max-height:220px;
+  margin-top:14px;
+}
+
+/* ================= TESTIMONIALS ================= */
+.slider{overflow:hidden}
+.track{
+  display:flex;
+  gap:40px;
+  animation:slide 30s linear infinite;
+}
+.track:hover{animation-play-state:paused}
+@keyframes slide{to{transform:translateX(-50%)}}
+
+.testimonial{
+  min-width:360px;
+  background:#0f172a;
+  border-radius:26px;
+  padding:32px;
+  border:1px solid rgba(255,255,255,.08);
+  text-align:left;
+  transition:.5s;
+}
+.testimonial:hover{transform:translateY(-12px) scale(1.04)}
+.profile{
+  display:flex;
+  gap:16px;
+  margin-bottom:16px;
+}
+.profile img{
+  width:58px;height:58px;
+  border-radius:50%;
+  border:3px solid #22d3ee;
+}
+
+/* ================= MOBILE ================= */
+@media(max-width:768px){
+  .hero h1{font-size:30px}
+  .hero-images img{width:100%;height:190px}
+  .track{animation:none;flex-direction:column}
+  .testimonial{min-width:100%}
+}
+</style>
+</head>
+
+<body>
+<!-- HERO -->
+<section class="hero reveal">
+  <h1>Resolve Issues Faster With Stackly IT Ticketing</h1>
+  <p>Enterprise ITSM platform with automation, SLA tracking, analytics and modern UX.</p>
+  <a href="404.html"><button class="btn">Buy Now</button></a>
+  <div class="hero-images">
+    <img src="compony1.webp">
+    <img src="crm3.webp">
+    <img src="fastticket.webp">
+  </div>
+</section>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stackly IT Ticketing – Pricing</title>
+
+<style>
+/* ================= RESET ================= */
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:"Poppins",sans-serif;
+}
+html{scroll-behavior:smooth}
+body{
+  background:#070b1a;
+  color:#fff;
+  overflow-x:hidden;
+}
+
+/* ================= BACKGROUND ================= */
+.bg{
+  position:fixed;
+  inset:0;
+  z-index:-1;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(56,189,248,.25), transparent 40%),
+    radial-gradient(circle at 80% 30%, rgba(168,85,247,.25), transparent 40%),
+    radial-gradient(circle at 50% 80%, rgba(34,197,94,.25), transparent 45%);
+  animation:hue 20s linear infinite;
+}
+@keyframes hue{to{filter:hue-rotate(360deg)}}
+
+/* ================= SCROLL REVEAL ================= */
+.reveal{
+  opacity:0;
+  transform:translateY(60px) scale(.96);
+  transition:1s cubic-bezier(.19,1,.22,1);
+}
+.reveal.active{
+  opacity:1;
+  transform:none;
+}
+
+/* ================= PRICING SECTION ================= */
+.pricing{
+  max-width:1200px;
+  margin:140px auto;
+  padding:0 20px;
+  text-align:center;
+}
+
+.pricing h1{
+  font-size:40px;
+  margin-bottom:14px;
+  background:linear-gradient(90deg,#22d3ee,#a855f7);
+  -webkit-background-clip:text;
+  color:transparent;
+}
+
+.pricing p{
+  opacity:.85;
+  margin-bottom:70px;
+}
+
+/* ================= GRID ================= */
+.pricing-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+  gap:36px;
+}
+
+/* ================= CARD ================= */
+.plan{
+  background:#0f172a;
+  border:1px solid rgba(255,255,255,.1);
+  border-radius:26px;
+  padding:42px 32px;
+  position:relative;
+  transition:.7s cubic-bezier(.4,0,.2,1);
+  box-shadow:0 20px 60px rgba(0,0,0,.6);
+}
+
+.plan:hover{
+  transform:translateY(-18px) scale(1.05);
+  box-shadow:0 40px 100px rgba(0,0,0,.8);
+}
+
+/* POPULAR PLAN */
+.plan.popular{
+  border:2px solid #22d3ee;
+  transform:scale(1.05);
+}
+
+.badge{
+  position:absolute;
+  top:-16px;
+  left:50%;
+  transform:translateX(-50%);
+  background:linear-gradient(135deg,#22d3ee,#2563eb);
+  padding:6px 18px;
+  border-radius:999px;
+  font-size:13px;
+  font-weight:600;
+  box-shadow:0 10px 30px rgba(34,211,238,.6);
+  animation:pulse 2s infinite;
+}
+
+@keyframes pulse{
+  0%{box-shadow:0 0 0 0 rgba(34,211,238,.6)}
+  70%{box-shadow:0 0 0 25px rgba(34,211,238,0)}
+}
+
+/* PRICE */
+.price{
+  font-size:38px;
+  font-weight:700;
+  margin:26px 0 30px;
+}
+.price span{
+  font-size:14px;
+  opacity:.7;
+}
+
+/* FEATURES */
+.plan ul{
+  list-style:none;
+  text-align:left;
+  margin-bottom:34px;
+}
+.plan li{
+  margin-bottom:12px;
+  opacity:.9;
+}
+
+/* BUTTON */
+.plan a{
+  display:inline-block;
+  padding:14px 36px;
+  border-radius:16px;
+  background:linear-gradient(135deg,#22d3ee,#4ade80);
+  color:#fff;
+  font-weight:600;
+  text-decoration:none;
+  box-shadow:0 20px 50px rgba(34,211,238,.5);
+  transition:.4s;
+}
+.plan a:hover{
+  transform:translateY(-6px) scale(1.05);
+}
+
+/* ================= MOBILE ================= */
+@media(max-width:768px){
+  .pricing h1{font-size:30px}
+  .plan.popular{transform:none}
+}
+</style>
+</head>
+
+<body>
+
+<div class="bg"></div>
+
+<!-- PRICING -->
+<section class="pricing reveal">
+  <h1>Simple, Transparent Pricing</h1>
+  <p>Choose the right plan for your IT operations.</p>
+
+  <div class="pricing-grid">
+
+    <!-- BASIC -->
+    <div class="plan">
+      <h3>Basic</h3>
+      <div class="price">₹999 <span>/month</span></div>
+      <ul>
+        <li>✔ Ticket Management</li>
+        <li>✔ Email Notifications</li>
+        <li>✔ Basic SLA</li>
+        <li>✔ Knowledge Base</li>
+      </ul>
+      <a href="404.html">Choose Plan</a>
+    </div>
+
+    <!-- POPULAR -->
+    <div class="plan popular">
+      <div class="badge">Most Popular</div>
+      <h3>Professional</h3>
+      <div class="price">₹2,499 <span>/month</span></div>
+      <ul>
+        <li>✔ Everything in Basic</li>
+        <li>✔ Workflow Automation</li>
+        <li>✔ Advanced SLA</li>
+        <li>✔ Analytics Dashboard</li>
+        <li>✔ Role-Based Access</li>
+      </ul>
+      <a href="404.html">Choose Plan</a>
+    </div>
+
+    <!-- ENTERPRISE -->
+    <div class="plan">
+      <h3>Enterprise</h3>
+      <div class="price">Custom <span>/year</span></div>
+      <ul>
+        <li>✔ Unlimited Tickets</li>
+        <li>✔ AI-Based Routing</li>
+        <li>✔ Custom Integrations</li>
+        <li>✔ Dedicated Support</li>
+        <li>✔ SLA Governance</li>
+      </ul>
+      <a href="404.html">Contact Sales</a>
+    </div>
+
+  </div>
+</section>
+
+
+
+</body>
+</html>
+
+
+<script>
+/* SCROLL REVEAL */
+const observer=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      e.target.classList.add('active');
+      observer.unobserve(e.target);
+    }
+  });
+},{threshold:.15});
+document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
+
+/* FAQ */
+document.querySelectorAll('.faq-item').forEach(item=>{
+  item.onclick=()=>{
+    document.querySelectorAll('.faq-item').forEach(i=>{
+      if(i!==item) i.classList.remove('active');
+    });
+    item.classList.toggle('active');
+  };
+});
+</script>
+
+</body>
+</html>
+
+</body>
+</html>
+
+</body>
+</html>
+
+<!-- ================= FOOTER START ================= -->
+<style>
+
+/* FOOTER BACKGROUND */
+footer{
+  background: linear-gradient(180deg, #021526, #031c33, #000d18);
+  color:#fff;
+  padding:60px 8%;
+  margin-top:80px;
+  position:relative;
+  overflow:hidden;
+  animation: footerFade 1s ease forwards;
+}
+
+/* Fade animation */
+@keyframes footerFade{
+  from{opacity:0; transform:translateY(40px);}
+  to{opacity:1; transform:translateY(0);}
+}
+
+/* SOFT MOVING BACKLIGHT ANIMATION */
+footer::before{
+  content:"";
+  position:absolute;
+  top:-100px;
+  left:0;
+  width:120%;
+  height:200px;
+  background:radial-gradient(circle,#00eaff33,#000d18);
+  animation: moveLight 6s infinite linear;
+}
+@keyframes moveLight{
+  0%{transform:translateX(-30%);}
+  100%{transform:translateX(100%);}
+}
+
+/* GRID */
+.footer-container{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+  gap:40px;
+  align-items:flex-start;
+  position:relative;
+  z-index:2;
+}
+
+/* LEFT SIDE */
+.footer-left img{
+  height:60px;
+  margin-bottom:10px;
+  animation: fadeUp 1s ease forwards;
+  opacity:0;
+}
+.footer-left p{
+  opacity:0.85;
+  margin:8px 0 15px;
+  line-height:1.5;
+  animation: fadeUp 1.2s ease forwards;
+  opacity:0;
+}
+
+/* FADE UP ANIMATION */
+@keyframes fadeUp{
+  from{opacity:0; transform:translateY(20px);}
+  to{opacity:1; transform:translateY(0);}
+}
+
+/* SOCIAL ICON HOVER FLOAT */
+.social-icons{
+  display:flex;
+  gap:12px;
+  margin-top:10px;
+}
+.social-icons a{
+  height:45px;
+  width:45px;
+  border-radius:50%;
+  background:#ffffff15;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  transition:.3s;
+  animation: fadeUp 1.4s ease forwards;
+  opacity:0;
+}
+.social-icons a:hover{
+  transform:translateY(-6px) scale(1.1);
+  background:#00eaff;
+}
+.social-icons img{
+  height:22px;
+  width:22px;
+}
+
+/* CENTER LINKS */
+.footer-links h3,
+.footer-contact h3{
+  margin-bottom:12px;
+  font-size:22px;
+  animation: fadeUp 1s ease forwards;
+  opacity:0;
+  color:#00eaff;
+  text-shadow:0 0 10px #00eaff55;
+}
+
+.footer-links a{
+  display:block;
+  text-decoration:none;
+  color:#cbd5e1;
+  margin:6px 0;
+  overflow:hidden;
+  position:relative;
+  animation: linkSlide .6s ease forwards;
+  opacity:0;
+}
+
+/* Slide links one by one */
+.footer-links a:nth-child(1){ animation-delay:.3s; }
+.footer-links a:nth-child(2){ animation-delay:.4s; }
+.footer-links a:nth-child(3){ animation-delay:.5s; }
+.footer-links a:nth-child(4){ animation-delay:.6s; }
+.footer-links a:nth-child(5){ animation-delay:.7s; }
+.footer-links a:nth-child(6){ animation-delay:.8s; }
+.footer-links a:nth-child(7){ animation-delay:.9s; }
+.footer-links a:nth-child(8){ animation-delay:1s; }
+.footer-links a:nth-child(9){ animation-delay:1.1s; }
+.footer-links a:nth-child(10){ animation-delay:1.2s; }
+
+@keyframes linkSlide{
+  from{opacity:0; transform:translateX(-20px);}
+  to{opacity:1; transform:translateX(0);}
+}
+
+.footer-links a:hover{
+  color:#00eaff;
+  transform:translateX(6px);
+}
+
+/* RIGHT CONTACT */
+.footer-contact p{
+  margin:6px 0;
+  opacity:.85;
+  animation: fadeUp 1s ease forwards;
+  opacity:0;
+}
+
+/* SUBSCRIBE BAR */
+.subscribe-box{
+  margin-top:15px;
+  display:flex;
+  animation: fadeUp 1.4s ease forwards;
+  opacity:0;
+}
+
+.subscribe-box input{
+  width:70%;
+  padding:10px;
+  border:none;
+  border-radius:6px 0 0 6px;
+  outline:none;
+  background:#ffffff10;
+  color:white;
+  transition:.3s;
+}
+.subscribe-box input:focus{
+  box-shadow:0 0 10px #00eaffaa;
+}
+
+.subscribe-box button{
+  width:30%;
+  border:none;
+  background:#00eaff;
+  color:#000;
+  font-weight:600;
+  cursor:pointer;
+  border-radius:0 6px 6px 0;
+  transition:.3s;
+}
+.subscribe-box button:hover{
+  background:#4ade80;
+}
+
+/* COPYRIGHT */
+.footer-bottom{
+  text-align:center;
+  padding-top:20px;
+  margin-top:30px;
+  border-top:1px solid #1e293b;
+  opacity:0;
+  animation: fadeUp 1.4s ease forwards;
+}
+
+/* MOBILE */
+/* MOBILE */
+@media(max-width:600px){
+
+  footer{
+    text-align:center; /* Keep entire footer centered */
+  }
+
+  .social-icons{
+    justify-content:center;
+  }
+
+  /* QUICK LINKS heading stays center */
+  .footer-links h3{
+    text-align:center !important;
+    width:100%;
+  }
+
+  /* QUICK LINKS items → left aligned */
+  .footer-links a{
+    text-align:left !important;
+    width:100%;
+    display:block;
+    margin-left:120px;       /* ensure left alignment */
+    padding-left:0;      /* ensure start alignment */
+  }
+
+  .subscribe-box{
+    flex-direction:column;
+  }
+
+  .subscribe-box input,
+  .subscribe-box button{
+    width:100%;
+    border-radius:6px;
+    margin-bottom:10px;
+  }
+}
+
+
+</style>
+
+
+<footer>
+  <div class="footer-container">
+
+    <!-- LEFT SIDE -->
+    <div class="footer-left">
+      <img src="Screenshot (7) (1) (1).webp" alt="Company Logo">
+      <p>Stackly Tickets helps teams track issues, resolve problems faster, and deliver smooth IT support.</p>
+
+      <div class="social-icons">
+        <a href="404.html"><img src="facebook.webp" alt="Facebook"></a>
+        <a href="404.html"><img src="twitter-logo.webp" alt="Twitter"></a>
+        <a href="404.html"><img src="linkedin.webp" alt="LinkedIn"></a>
+        <a href="404.html"><img src="instagram.webp" alt="Instagram"></a>
+      </div>
+    </div>
+
+    <!-- CENTER LINKS -->
+    <div class="footer-links">
+      <h3>Quick Links</h3>
+
+      <a href="index.html">Home</a>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="compony.html">Company</a>
+      <a href="featuredprodutcs.html">Featured</a>
+      <a href="stacklyai.html">Stackly AI</a>
+      <a href="industries.html">Industries</a>
+      <a href="learning.html">Learning</a>
+      <a href="support.html">Support</a>
+      <a href="contact.html">Contact</a>
+      <a href="signup.html">Signin</a>
+    </div>
+
+    <!-- RIGHT CONTACT -->
+    <div class="footer-contact">
+      <h3>Contact Us</h3>
+      <p>📍 Bengaluru, Karnataka</p>
+      <p>📞 +91 98765 43210</p>
+      <p>✉ support@stacklyev.com</p>
+
+      <form action="404.html" method="get" class="subscribe-box">
+        <input type="email" name="email" placeholder="Enter your email" required>
+        <button type="submit">Join</button>
+      </form>
+    </div>
+
+  </div>
+
+  <p class="footer-bottom">© 2025 Stackly IT. All Rights Reserved.</p>
+</footer>
+
+<!-- ================= FOOTER END ================= -->
